@@ -4,7 +4,7 @@
   <div class="network-check__status-block" aria-live="polite">
     <p class="network-check__status">{{ statusMessage() }}</p>
     @if (running() && roundMessage()) {
-      <p class="network-check__round">{{ roundMessage() }}</p>
+      <p class="network-check__status">{{ roundMessage() }}</p>
     }
   </div>
 
