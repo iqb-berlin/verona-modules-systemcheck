@@ -109,6 +109,8 @@ export interface NetworkMessages {
   measuring_download?: string;
   /** status while downloading; {current} and {total} are replaced, e.g. "Datei 1 von 6 wird heruntergeladen …" */
   downloading_file?: string;
+  /** second status line per measuring round; {current} and {total} (maximum rounds) are replaced, e.g. "Durchgang 2 von 4" */
+  download_round?: string;
   done?: string;
   download_label?: string;
   download_row_label?: string;

@@ -1,7 +1,12 @@
 <div class="network-check">
   <h1 class="network-check__title">{{ messages()?.title }}</h1>
 
-  <p class="network-check__status" aria-live="polite">{{ statusMessage() }}</p>
+  <div class="network-check__status-block" aria-live="polite">
+    <p class="network-check__status">{{ statusMessage() }}</p>
+    @if (running() && roundMessage()) {
+      <p class="network-check__round">{{ roundMessage() }}</p>
+    }
+  </div>
 
   <div class="network-check__summary">
     <div class="network-check__metrics">

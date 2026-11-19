@@ -23,6 +23,7 @@
       "title": "Prüfung der Netzwerkgeschwindigkeit",
       "measuring_download": "Downloadgeschwindigkeit wird gemessen…",
       "downloading_file": "Datei {current} von {total} wird heruntergeladen …",
+      "download_round": "Durchgang {current} von {total}",
       "done": "Die Netzwerkprüfung ist abgeschlossen.",
       "download_label": "Download",
       "download_row_label": "Geschwindigkeit-Download",

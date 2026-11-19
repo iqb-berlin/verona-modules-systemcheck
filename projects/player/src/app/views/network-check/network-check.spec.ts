@@ -132,6 +132,7 @@ describe('NetworkCheck overall message', () => {
 
   it('shows "Datei x von n" while downloading, fetching each file once per round', async () => {
     const statuses: string[] = [];
+    const rounds: string[] = [];
     const urls: string[] = [];
     let component: NetworkCheck | undefined;
     TestBed.configureTestingModule({
@@ -142,6 +143,7 @@ describe('NetworkCheck overall message', () => {
           benchmarkDownloadSize: async () => ({ size: 0, durationMs: 1, error: 'unexpected' }),
           benchmarkDownloadUrl: async (url: string) => {
             statuses.push(component!.statusMessage());
+            rounds.push(component!.roundMessage());
             urls.push(url);
             return { size: 1_000_000, durationMs: 1000, error: null };
           }
@@ -167,5 +169,8 @@ describe('NetworkCheck overall message', () => {
       'https://example.org/api/a.voud', 'https://example.org/api/b.voud', 'https://example.org/api/c.voud'
     ]);
     expect(urls.length % 3).toBe(0);
+    // maxSequenceRepetition 3 -> at most 4 rounds; identical speeds converge after the minimum of 3
+    expect([...new Set(rounds)]).toEqual(['Durchgang 1 von 4', 'Durchgang 2 von 4', 'Durchgang 3 von 4']);
+    expect(component!.roundMessage()).toBe('');
   });
 });

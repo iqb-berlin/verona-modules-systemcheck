@@ -79,6 +79,15 @@ export function withMinSpeed(message: string | undefined, minSpeedMbit: string):
 
 const DEFAULT_DOWNLOADING_FILE = 'Datei {current} von {total} wird heruntergeladen …';
 
+const DEFAULT_DOWNLOAD_ROUND = 'Durchgang {current} von {total}';
+
+/** e.g. "Durchgang 2 von 4", from messages.download_round; total is the maximum number of rounds */
+export function downloadRoundMessage(messages: NetworkMessages | undefined, current: number, total: number): string {
+  return (messages?.download_round ?? DEFAULT_DOWNLOAD_ROUND)
+    .replaceAll('{current}', String(current))
+    .replaceAll('{total}', String(total));
+}
+
 /** e.g. "Datei 1 von 6 wird heruntergeladen …", from messages.downloading_file */
 export function downloadingFileMessage(messages: NetworkMessages | undefined, current: number, total: number): string {
   return (messages?.downloading_file ?? DEFAULT_DOWNLOADING_FILE)
@@ -107,6 +116,8 @@ export class NetworkCheck implements OnInit {
 
   readonly running = signal(false);
   readonly statusMessage = signal('');
+  /** second status line while measuring, e.g. "Durchgang 2 von 4" */
+  readonly roundMessage = signal('');
   readonly downloadResult = signal<DirectionResult | undefined>(undefined);
   readonly expandedRows = signal<ReadonlySet<string>>(new Set());
 
@@ -204,6 +215,7 @@ export class NetworkCheck implements OnInit {
     }
 
     this.statusMessage.set(messages?.done ?? '');
+    this.roundMessage.set('');
     this.running.set(false);
   }
 
@@ -224,7 +236,12 @@ export class NetworkCheck implements OnInit {
     fileList?: string[]
   ): Promise<DirectionResult> {
     let remainingUrls = (extraUrls || []).concat(fileList || []);
+    // runConvergingSequences stops after at most maxSequenceRepetition + 1 rounds, possibly earlier
+    const maxRounds = params.maxSequenceRepetition + 1;
+    let round = 0;
     const runSequence = async (): Promise<SpeedTestResult[]> => {
+      round += 1;
+      this.roundMessage.set(downloadRoundMessage(this.messages(), round, maxRounds));
       const results: SpeedTestResult[] = [];
       const total = (params.items?.length ?? 0) + remainingUrls.length;
       const showProgress = (): void => this.statusMessage.set(downloadingFileMessage(this.messages(), results.length + 1, total));
