@@ -32,6 +32,12 @@
         (toggleInstructions)="toggleInstructions(row.id)"
       />
     }
+    @if (downloadResult() && viewParameters().download; as download) {
+      <syscheck-check-row
+        [label]="messages()?.download_desired_label ?? ''"
+        [detected]="formatMbit(download.minSpeed) + ' Mbit/s'"
+      />
+    }
   </ul>
 
   @if (overallMessage(); as message) {

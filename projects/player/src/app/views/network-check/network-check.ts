@@ -253,10 +253,12 @@ export class NetworkCheck implements OnInit {
   }
 
   private rowMessage(rating: SpeedRating, connectionFailed: boolean, params: SpeedCheckParameters): string | undefined {
-    if (connectionFailed) {
-      const messages = this.messages();
-      return messages?.no_connection ?? messages?.error ?? params.message;
+    const messages = this.messages();
+    if (connectionFailed) return messages?.download_no_connection ?? messages?.error ?? params.message;
+    if (rating === 'insufficient') {
+      return withMinSpeed(messages?.download_insufficient, toMbit(params.minSpeed)) ?? params.message;
     }
-    return rating === 'good' ? undefined : params.message;
+    if (rating === 'ok') return messages?.download_slow ?? params.message;
+    return undefined;
   }
 }

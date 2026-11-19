@@ -113,8 +113,13 @@ export interface NetworkMessages {
   success?: string;
   /** shown only when no connection was possible at all */
   error?: string;
-  /** shown in the download row when no connection was possible at all; falls back to `error` */
-  no_connection?: string;
+  download_desired_label?: string;
+  /** download row instructions, same keys as in the report; they fall back to download.message */
+  download_slow?: string;
+  /** {min_speed} is replaced by the required speed */
+  download_insufficient?: string;
+  /** shown when no connection was possible at all; falls back to `error` */
+  download_no_connection?: string;
   /** shown when the connection works, but is too slow or unstable; {min_speed} is replaced by the required speed */
   insufficient?: string;
   slow?: string;

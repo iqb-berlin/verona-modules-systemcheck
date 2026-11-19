@@ -37,7 +37,11 @@ describe('NetworkCheck overall message', () => {
       maxSequenceRepetition: 3
     },
     messages: {
-      error: 'no connection', no_connection: 'no connection row', insufficient: 'too slow, required: {min_speed}'
+      error: 'no connection',
+      download_no_connection: 'no connection row',
+      insufficient: 'too slow, required: {min_speed}',
+      download_insufficient: 'row too slow, required: {min_speed}',
+      download_slow: 'row slow'
     }
   };
 
@@ -87,6 +91,14 @@ describe('NetworkCheck overall message', () => {
     expect(component.overallRating()).toBe('insufficient');
     expect(component.overallMessage()).toBe('too slow, required: 0.80 Mbit/s');
     expect(emitted).toContainEqual({ key: 'download_rating', value: 'insufficient' });
+    expect(component.downloadResult()?.message).toBe('row too slow, required: 0.80 Mbit/s');
+  });
+
+  it('shows the slow instructions in the download row when the connection is ok but not good', async () => {
+    // 200 bytes per ms = 200,000 B/s, between minSpeed and goodSpeed
+    const component = await runWith(size => ({ size, durationMs: size / 200, error: null }));
+    expect(component.overallRating()).toBe('ok');
+    expect(component.downloadResult()?.message).toBe('row slow');
   });
 
   it('says the connection is too slow when only some requests failed', async () => {
