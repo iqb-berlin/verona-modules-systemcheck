@@ -1,7 +1,7 @@
 <div class="network-check">
   <h1 class="network-check__title">{{ messages()?.title }}</h1>
 
-  <p class="network-check__status">{{ statusMessage() }}</p>
+  <p class="network-check__status" aria-live="polite">{{ statusMessage() }}</p>
 
   <div class="network-check__summary">
     <div class="network-check__metrics">
@@ -13,11 +13,9 @@
       </div>
     </div>
 
-    @if (!running()) {
-      <svg viewBox="0 0 120 120" class="network-check__ring" aria-hidden="true">
-        <circle cx="60" cy="60" r="52" />
-      </svg>
-    }
+    <svg viewBox="0 0 120 120" class="network-check__ring" [class.network-check__ring--spinning]="running()" aria-hidden="true">
+      <circle cx="60" cy="60" r="52" />
+    </svg>
   </div>
 
   <ul class="network-check__table">

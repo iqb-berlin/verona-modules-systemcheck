@@ -3,7 +3,7 @@ import {
 } from '@angular/core';
 
 import { CheckRow, CheckRowStatus } from '../../components/check-row/check-row';
-import { NetworkViewParameters, SpeedCheckParameters } from '../../interfaces/unit';
+import { NetworkMessages, NetworkViewParameters, SpeedCheckParameters } from '../../interfaces/unit';
 import { CheckState, toResponse, toSharedParameters } from '../../interfaces/model';
 import { SpeedTestResult, SpeedTestService } from '../../services/speed-test.service';
 
@@ -75,6 +75,15 @@ export function toMbit(bytesPerSecond: number): string {
 /** fills the {min_speed} placeholder of a message, e.g. with "0.80 Mbit/s" */
 export function withMinSpeed(message: string | undefined, minSpeedMbit: string): string | undefined {
   return message?.replaceAll('{min_speed}', `${minSpeedMbit} Mbit/s`);
+}
+
+const DEFAULT_DOWNLOADING_FILE = 'Datei {current} von {total} wird heruntergeladen …';
+
+/** e.g. "Datei 1 von 6 wird heruntergeladen …", from messages.downloading_file */
+export function downloadingFileMessage(messages: NetworkMessages | undefined, current: number, total: number): string {
+  return (messages?.downloading_file ?? DEFAULT_DOWNLOADING_FILE)
+    .replaceAll('{current}', String(current))
+    .replaceAll('{total}', String(total));
 }
 
 function toKbit(bytesPerSecond: number): string {
@@ -178,8 +187,7 @@ export class NetworkCheck implements OnInit {
       const resolvedFiles = (download.fileList ?? [])
         .map(fileName => `${externalBaseUrl}/${fileName}`);
       console.log('files', resolvedFiles);
-      const extraUrls = [...(download.urlList ?? []), ...resolvedFiles];
-      const result = await this.runDirection('download', messages?.download_row_label ?? '', download, size => this.speedTest.benchmarkDownloadSize(this.apiBaseUrl(), size), extraUrls, resolvedFiles);
+      const result = await this.runDirection('download', messages?.download_row_label ?? '', download, size => this.speedTest.benchmarkDownloadSize(this.apiBaseUrl(), size), download.urlList ?? [], resolvedFiles);
       this.downloadResult.set(result);
       console.log('result', result);
       const kbitActual = toKbit(result.averageBytesPerSecond);
@@ -218,13 +226,17 @@ export class NetworkCheck implements OnInit {
     let remainingUrls = (extraUrls || []).concat(fileList || []);
     const runSequence = async (): Promise<SpeedTestResult[]> => {
       const results: SpeedTestResult[] = [];
+      const total = (params.items?.length ?? 0) + remainingUrls.length;
+      const showProgress = (): void => this.statusMessage.set(downloadingFileMessage(this.messages(), results.length + 1, total));
       // eslint-disable-next-line no-restricted-syntax
       for (const size of params.items ?? []) {
+        showProgress();
         // eslint-disable-next-line no-await-in-loop
         results.push(await benchmarkSize(size));
       }
       // eslint-disable-next-line no-restricted-syntax
       for (const url of remainingUrls) {
+        showProgress();
         // eslint-disable-next-line no-await-in-loop
         results.push(await this.speedTest.benchmarkDownloadUrl(url));
       }

@@ -129,4 +129,43 @@ describe('NetworkCheck overall message', () => {
     expect(emitted).toContainEqual({ key: 'download_rating', value: 'insufficient' });
     expect(emittedResponses['download']?.[0].score).toBe(0);
   });
+
+  it('shows "Datei x von n" while downloading, fetching each file once per round', async () => {
+    const statuses: string[] = [];
+    const urls: string[] = [];
+    let component: NetworkCheck | undefined;
+    TestBed.configureTestingModule({
+      imports: [NetworkCheck],
+      providers: [{
+        provide: SpeedTestService,
+        useValue: {
+          benchmarkDownloadSize: async () => ({ size: 0, durationMs: 1, error: 'unexpected' }),
+          benchmarkDownloadUrl: async (url: string) => {
+            statuses.push(component!.statusMessage());
+            urls.push(url);
+            return { size: 1_000_000, durationMs: 1000, error: null };
+          }
+        }
+      }]
+    });
+    const fixture = TestBed.createComponent(NetworkCheck);
+    component = fixture.componentInstance;
+    fixture.componentRef.setInput('directDownloadUrl', 'https://example.org/api');
+    fixture.componentRef.setInput('viewParameters', {
+      download: { ...viewParameters.download!, items: [], fileList: ['a.voud', 'b.voud', 'c.voud'] },
+      messages: {}
+    } satisfies NetworkViewParameters);
+    fixture.detectChanges();
+    await vi.waitUntil(() => !component!.running());
+
+    expect(statuses.slice(0, 3)).toEqual([
+      'Datei 1 von 3 wird heruntergeladen …',
+      'Datei 2 von 3 wird heruntergeladen …',
+      'Datei 3 von 3 wird heruntergeladen …'
+    ]);
+    expect(urls.slice(0, 3)).toEqual([
+      'https://example.org/api/a.voud', 'https://example.org/api/b.voud', 'https://example.org/api/c.voud'
+    ]);
+    expect(urls.length % 3).toBe(0);
+  });
 });

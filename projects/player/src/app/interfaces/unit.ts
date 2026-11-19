@@ -107,6 +107,8 @@ export interface DownloadCheckParameters extends SpeedCheckParameters {
 export interface NetworkMessages {
   title?: string;
   measuring_download?: string;
+  /** status while downloading; {current} and {total} are replaced, e.g. "Datei 1 von 6 wird heruntergeladen …" */
+  downloading_file?: string;
   done?: string;
   download_label?: string;
   download_row_label?: string;

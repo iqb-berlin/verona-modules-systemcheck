@@ -52,6 +52,28 @@ $red: #c62828;
     stroke: $purple;
     stroke-width: 10;
   }
+
+  // while measuring: a rotating three-quarter arc of the same ring
+  &--spinning {
+    animation: network-check-spin 1s linear infinite;
+
+    circle {
+      stroke-dasharray: 245 82; // circumference 2 * pi * 52 ≈ 327
+      stroke-linecap: round;
+    }
+  }
+}
+
+@keyframes network-check-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .network-check__ring--spinning {
+    animation-duration: 3s;
+  }
 }
 
 .network-check__table {
