@@ -15,7 +15,7 @@
     @case ('SYSTEM') {
       <syscheck-player-system-check
         [viewParameters]="systemContextViewParameters"
-        [messages]="systemCheckMessages"
+        [messages]="messages"
         (stateChanged)="onStateChanged($event)"
         (nextStep)="onNextStep()"
       />
@@ -23,6 +23,7 @@
     @case ('NETWORK') {
       <syscheck-player-network-check
         [viewParameters]="networkViewParameters"
+        [messages]="messages"
         [directDownloadUrl]="resourceURL"
         (stateChanged)="onStateChanged($event)"
         (nextStep)="onNextStep()"
@@ -31,6 +32,7 @@
     @case ('REPORT') {
       <syscheck-player-report
         [viewParameters]="reportViewParameters"
+        [messages]="messages"
         [sharedParameters]="sharedParameters()"
         (finish)="onFinish()"
       />

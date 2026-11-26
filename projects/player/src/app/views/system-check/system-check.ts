@@ -4,7 +4,8 @@ import {
 import { Response } from '@iqbspecs/response/response.interface';
 
 import { CheckRow } from '../../components/check-row/check-row';
-import { SystemCheckMessages, SystemContextViewParameters } from '../../interfaces/unit';
+import { SystemContextViewParameters } from '../../interfaces/unit';
+import { DEFAULT_SYSTEM_MESSAGES, SystemMessages, withDefaults } from '../../interfaces/messages';
 import { SystemInfoService } from '../../services/system-info.service';
 import {
   CheckedRowId, evaluateBrowser, evaluateOs, evaluateResolution, evaluateTouch, evaluateWebgl,
@@ -29,7 +30,10 @@ export class SystemCheck {
   private readonly systemInfo = inject(SystemInfoService);
 
   viewParameters = input.required<SystemContextViewParameters>();
-  messages = input<SystemCheckMessages>();
+  messages = input<Partial<SystemMessages>>();
+
+  /** the unit's texts, completed by the defaults */
+  readonly texts = computed<SystemMessages>(() => withDefaults(DEFAULT_SYSTEM_MESSAGES, this.messages()));
 
   readonly stateChanged = output<CheckState>();
   readonly nextStep = output<void>();
@@ -80,35 +84,35 @@ export class SystemCheck {
   }
 
   readonly browserRow = computed<SystemInfoRow>(() => evaluateBrowser(
-    this.systemInfo.browserName, this.systemInfo.browserVersion, this.viewParameters(), this.messages()
+    this.systemInfo.browserName, this.systemInfo.browserVersion, this.viewParameters(), this.texts()
   ));
 
   readonly osRow = computed<SystemInfoRow>(() => evaluateOs(
-    this.systemInfo.osName, this.systemInfo.osVersion, this.viewParameters(), this.messages()
+    this.systemInfo.osName, this.systemInfo.osVersion, this.viewParameters(), this.texts()
   ));
 
   readonly resolutionRow = computed<SystemInfoRow>(() => {
     const { width, height } = this.systemInfo.screenResolution;
-    return evaluateResolution(width, height, this.viewParameters(), this.messages());
+    return evaluateResolution(width, height, this.viewParameters(), this.texts());
   });
 
   readonly touchRow = computed<SystemInfoRow>(
-    () => evaluateTouch(this.systemInfo.hasTouch, this.viewParameters(), this.messages())
+    () => evaluateTouch(this.systemInfo.hasTouch, this.viewParameters(), this.texts())
   );
 
   private readonly hasWebGL = this.systemInfo.hasWebGL;
 
   readonly webglRow = computed<SystemInfoRow>(
-    () => evaluateWebgl(this.hasWebGL, this.viewParameters(), this.messages())
+    () => evaluateWebgl(this.hasWebGL, this.viewParameters(), this.texts())
   );
 
   readonly deviceTypeRow = computed<SystemInfoRow>(() => ({
-    id: 'deviceType', label: this.messages()?.device_type_label ?? '', detected: this.systemInfo.deviceType
+    id: 'deviceType', label: this.texts().device_type_label, detected: this.systemInfo.deviceType
   }));
 
   readonly windowResolutionRow = computed<SystemInfoRow>(() => {
     const { width, height } = this.systemInfo.windowResolution();
-    return { id: 'windowResolution', label: this.messages()?.window_resolution_label ?? '', detected: formatResolution(width, height) };
+    return { id: 'windowResolution', label: this.texts().window_resolution_label, detected: formatResolution(width, height) };
   });
 
   readonly rows = computed<SystemInfoRow[]>(() => [
@@ -131,10 +135,10 @@ export class SystemCheck {
 
   readonly bannerLead = computed<string | undefined>(() => {
     if (!this.hasChecks()) return undefined;
-    return this.allPassed() ? this.messages()?.success_lead : this.messages()?.error_lead;
+    return this.allPassed() ? this.texts().ok_lead : this.texts().failed_lead;
   });
 
   readonly overallMessage = computed<string | undefined>(
-    () => (this.allPassed() ? this.messages()?.success : this.messages()?.error)
+    () => (this.allPassed() ? this.texts().ok : this.texts().failed)
   );
 }

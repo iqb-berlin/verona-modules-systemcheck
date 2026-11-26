@@ -3,7 +3,8 @@ import {
 } from '@angular/core';
 
 import { CheckRow, CheckRowStatus } from '../../components/check-row/check-row';
-import { ReportMessages, ReportViewParameters } from '../../interfaces/unit';
+import { ReportViewParameters } from '../../interfaces/unit';
+import { DEFAULT_REPORT_MESSAGES, ReportMessages, withDefaults } from '../../interfaces/messages';
 import { SharedParameterKey } from '../../interfaces/model';
 import {
   evaluateBrowser, evaluateOs, evaluateResolution, evaluateTouch, evaluateWebgl, formatResolution
@@ -50,6 +51,7 @@ function hasIssue(rows: ReportRow[]): boolean {
 })
 export class Report {
   viewParameters = input.required<ReportViewParameters>();
+  messages = input<Partial<ReportMessages>>();
   sharedParameters = input<SharedParameter[]>([]);
 
   readonly finish = output<void>();
@@ -57,50 +59,51 @@ export class Report {
   readonly expandedSections = signal<ReadonlySet<ReportSectionId>>(new Set(['system', 'network']));
   readonly expandedRows = signal<ReadonlySet<string>>(new Set());
 
-  readonly messages = computed<ReportMessages | undefined>(() => this.viewParameters().messages);
+  /** the unit's texts, completed by the defaults */
+  readonly texts = computed<ReportMessages>(() => withDefaults(DEFAULT_REPORT_MESSAGES, this.messages()));
 
   private readonly values = computed<Partial<Record<SharedParameterKey, string>>>(() => Object.fromEntries(
     this.sharedParameters().map(parameter => [parameter.key, parameter.value ?? ''])
   ));
 
-  private missing(id: string, label: string | undefined): ReportRow {
-    return { id, label: label ?? '', detected: this.messages()?.missing_value ?? '–' };
+  private missing(id: string, label: string): ReportRow {
+    return { id, label, detected: this.texts().missing_value };
   }
 
   readonly systemRows = computed<ReportRow[]>(() => {
     const values = this.values();
     const config = this.viewParameters().system ?? {};
-    const messages = this.messages();
+    const texts = this.texts();
     const rows: ReportRow[] = [];
 
     rows.push(values.browser_label !== undefined
-      ? evaluateBrowser(values.browser_label, values.browser_version ?? '', config, messages)
-      : this.missing('browser', messages?.browser_label));
+      ? evaluateBrowser(values.browser_label, values.browser_version ?? '', config, texts)
+      : this.missing('browser', texts.browser_label));
     rows.push(values.os_label !== undefined
-      ? evaluateOs(values.os_label, values.os_version ?? '', config, messages)
-      : this.missing('os', messages?.os_label));
+      ? evaluateOs(values.os_label, values.os_version ?? '', config, texts)
+      : this.missing('os', texts.os_label));
 
     const screen = parseResolution(values.resolution ?? '');
     rows.push(screen
-      ? evaluateResolution(screen.width, screen.height, config, messages)
-      : this.missing('resolution', messages?.resolution_label));
+      ? evaluateResolution(screen.width, screen.height, config, texts)
+      : this.missing('resolution', texts.resolution_label));
     const windowSize = parseResolution(values.window_resolution ?? '');
     rows.push(windowSize
-      ? { id: 'windowResolution', label: messages?.window_resolution_label ?? '', detected: formatResolution(windowSize.width, windowSize.height) }
-      : this.missing('windowResolution', messages?.window_resolution_label));
+      ? { id: 'windowResolution', label: texts.window_resolution_label, detected: formatResolution(windowSize.width, windowSize.height) }
+      : this.missing('windowResolution', texts.window_resolution_label));
 
     rows.push(values.touchdevice !== undefined
-      ? { ...evaluateTouch(values.touchdevice === 'true', config, messages), showIcon: false }
-      : this.missing('touch', messages?.touch_label));
+      ? { ...evaluateTouch(values.touchdevice === 'true', config, texts), showIcon: false }
+      : this.missing('touch', texts.touch_label));
     rows.push(values.webgl !== undefined
-      ? { ...evaluateWebgl(values.webgl === 'true', config, messages), showIcon: false }
-      : this.missing('webgl', messages?.webgl_label));
+      ? { ...evaluateWebgl(values.webgl === 'true', config, texts), showIcon: false }
+      : this.missing('webgl', texts.webgl_label));
     return rows;
   });
 
   readonly networkRows = computed<ReportRow[]>(() => {
     const values = this.values();
-    const messages = this.messages();
+    const texts = this.texts();
     const rows: ReportRow[] = [];
 
     if (values.download_kbit_actual !== undefined) {
@@ -108,28 +111,28 @@ export class Report {
       let status: CheckRowStatus | undefined;
       let message: string | undefined;
       if (rating === 'good') status = 'ok';
-      if (rating === 'ok') { status = 'warning'; message = messages?.download_slow; }
+      if (rating === 'ok') { status = 'warning'; message = texts.download_slow; }
       if (rating === 'insufficient') {
         status = 'failed';
         message = values.download_kbit_desired === undefined
-          ? messages?.download_insufficient
-          : withMinSpeed(messages?.download_insufficient, kbitToMbit(values.download_kbit_desired));
+          ? texts.download_insufficient
+          : withMinSpeed(texts.download_insufficient, kbitToMbit(values.download_kbit_desired));
       }
-      if (rating === 'no_connection') { status = 'failed'; message = messages?.download_no_connection; }
+      if (rating === 'no_connection') { status = 'failed'; message = texts.download_no_connection; }
       rows.push({
         id: 'download',
-        label: messages?.download_row_label ?? '',
+        label: texts.download_label,
         detected: `∅ ${kbitToMbit(values.download_kbit_actual)} Mbit/s`,
         status,
         message
       });
     } else {
-      rows.push(this.missing('download', messages?.download_row_label));
+      rows.push(this.missing('download', texts.download_label));
     }
     if (values.download_kbit_desired !== undefined) {
       rows.push({
         id: 'downloadDesired',
-        label: messages?.download_desired_label ?? '',
+        label: texts.download_desired_label,
         detected: `${kbitToMbit(values.download_kbit_desired)} Mbit/s`
       });
     }
@@ -138,10 +141,10 @@ export class Report {
 
   readonly sections = computed<ReportSection[]>(() => [
     {
-      id: 'system', title: this.messages()?.system_section_title ?? '', rows: this.systemRows(), hasIssue: hasIssue(this.systemRows())
+      id: 'system', title: this.texts().system_section_title, rows: this.systemRows(), hasIssue: hasIssue(this.systemRows())
     },
     {
-      id: 'network', title: this.messages()?.network_section_title ?? '', rows: this.networkRows(), hasIssue: hasIssue(this.networkRows())
+      id: 'network', title: this.texts().network_section_title, rows: this.networkRows(), hasIssue: hasIssue(this.networkRows())
     }
   ]);
 
@@ -152,11 +155,11 @@ export class Report {
   readonly allPassed = computed(() => this.allRows().every(row => row.status !== 'failed'));
 
   readonly bannerLead = computed<string | undefined>(
-    () => (this.allPassed() ? this.messages()?.success_lead : this.messages()?.error_lead)
+    () => (this.allPassed() ? this.texts().ok_lead : this.texts().failed_lead)
   );
 
   readonly overallMessage = computed<string | undefined>(
-    () => (this.allPassed() ? this.messages()?.success : this.messages()?.error)
+    () => (this.allPassed() ? this.texts().ok : this.texts().failed)
   );
 
   toggleSection(id: ReportSectionId): void {

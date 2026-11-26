@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { NetworkCheck } from './network-check';
 import { NetworkViewParameters } from '../../interfaces/unit';
+import { DEFAULT_NETWORK_MESSAGES, NetworkMessages } from '../../interfaces/messages';
 import { Response } from '@iqbspecs/response/response.interface';
 
 import { SpeedTestResult, SpeedTestService } from '../../services/speed-test.service';
@@ -35,14 +36,14 @@ describe('NetworkCheck overall message', () => {
       maxDeviance: 20000,
       maxErrorPerSequence: 0,
       maxSequenceRepetition: 3
-    },
-    messages: {
-      error: 'no connection',
-      download_no_connection: 'no connection row',
-      insufficient: 'too slow, required: {min_speed}',
-      download_insufficient: 'row too slow, required: {min_speed}',
-      download_slow: 'row slow'
     }
+  };
+  const messages: Partial<NetworkMessages> = {
+    no_connection: 'no connection',
+    download_no_connection: 'no connection row',
+    failed: 'too slow, required: {min_speed}',
+    download_insufficient: 'row too slow, required: {min_speed}',
+    download_slow: 'row slow'
   };
 
   let emitted: { key: string; value?: string }[] = [];
@@ -50,7 +51,8 @@ describe('NetworkCheck overall message', () => {
 
   async function runWith(
     result: SpeedTestResult | ((size: number) => SpeedTestResult),
-    params: NetworkViewParameters = viewParameters
+    params: NetworkViewParameters = viewParameters,
+    texts: Partial<NetworkMessages> | undefined = messages
   ): Promise<NetworkCheck> {
     TestBed.configureTestingModule({
       imports: [NetworkCheck],
@@ -64,6 +66,7 @@ describe('NetworkCheck overall message', () => {
     });
     const fixture = TestBed.createComponent(NetworkCheck);
     fixture.componentRef.setInput('viewParameters', params);
+    fixture.componentRef.setInput('messages', texts);
     fixture.componentInstance.stateChanged.subscribe(state => {
       emitted = state.sharedParameters;
       emittedResponses = state.dataParts;
@@ -99,6 +102,14 @@ describe('NetworkCheck overall message', () => {
     const component = await runWith(size => ({ size, durationMs: size / 200, error: null }));
     expect(component.overallRating()).toBe('ok');
     expect(component.downloadResult()?.message).toBe('row slow');
+  });
+
+  it('falls back to the default texts when the unit sets none', async () => {
+    // 200 bytes per ms = 200,000 B/s, between minSpeed and goodSpeed
+    const component = await runWith(size => ({ size, durationMs: size / 200, error: null }), viewParameters, {});
+    expect(component.bannerLead()).toBe(DEFAULT_NETWORK_MESSAGES.warning_lead);
+    expect(component.overallMessage()).toBe(DEFAULT_NETWORK_MESSAGES.warning);
+    expect(component.downloadResult()?.message).toBe(DEFAULT_NETWORK_MESSAGES.download_slow);
   });
 
   it('says the connection is too slow when only some requests failed', async () => {
@@ -154,8 +165,7 @@ describe('NetworkCheck overall message', () => {
     component = fixture.componentInstance;
     fixture.componentRef.setInput('directDownloadUrl', 'https://example.org/api');
     fixture.componentRef.setInput('viewParameters', {
-      download: { ...viewParameters.download!, items: [], fileList: ['a.voud', 'b.voud', 'c.voud'] },
-      messages: {}
+      download: { ...viewParameters.download!, items: [], fileList: ['a.voud', 'b.voud', 'c.voud'] }
     } satisfies NetworkViewParameters);
     fixture.detectChanges();
     await vi.waitUntil(() => !component!.running());

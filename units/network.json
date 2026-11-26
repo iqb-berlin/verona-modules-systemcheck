@@ -1,6 +1,6 @@
 {
   "id": "syscheck-unit-definition",
-  "version": "0.1",
+  "version": "0.2",
   "viewType": "NETWORK",
   "viewParameters": {
     "download": {
@@ -20,33 +20,7 @@
       "goodSpeed": 320000,
       "maxDeviance": 20000,
       "maxErrorPerSequence": 0,
-      "maxSequenceRepetition": 3,
-      "message": "Download speed is too slow."
-    },
-    "messages": {
-      "title": "Prüfung der Netzwerkgeschwindigkeit",
-      "measuring_download": "Downloadgeschwindigkeit wird gemessen…",
-      "downloading_file": "Datei {current} von {total} wird heruntergeladen …",
-      "download_round": "Durchgang {current} von {total}",
-      "done": "Die Netzwerkprüfung ist abgeschlossen.",
-      "download_label": "Download",
-      "download_row_label": "Geschwindigkeit-Download",
-      "success": "Your connection is good.",
-      "error": "Connection not possible.",
-      "download_desired_label": "Benötigte Geschwindigkeit",
-      "download_slow": "Ihre Verbindung ist eingeschränkt.",
-      "download_insufficient": "Ihre Verbindung ist zu langsam. Benötigt werden mindestens {min_speed}.",
-      "download_no_connection": "Es konnte keine Verbindung hergestellt werden.",
-      "insufficient": "Your connection is too slow or unstable for the test. Required is at least {min_speed}.",
-      "slow": "Your connection is too slow.",
-      "success_lead": "Verbindung erfolgreich!",
-      "error_lead": "Ihr Endgerät erfüllt nicht alle Anforderungen!",
-      "slow_lead": "Ihre Verbindung ist eingeschränkt!",
-      "instructions_button": "Anleitung anzeigen",
-      "next_step_button": "Zum nächsten Schritt"
-    },
-    "help": {
-      "success": "Your connection is good."
+      "maxSequenceRepetition": 3
     }
   }
 }

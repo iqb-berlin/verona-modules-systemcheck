@@ -4,7 +4,7 @@ import {
 import { MatButtonModule } from '@angular/material/button';
 
 import {
-  NetworkViewParameters, ReportViewParameters, SystemCheckMessages, SystemContextViewParameters, Unit
+  NetworkViewParameters, ReportViewParameters, SystemContextViewParameters, Unit
 } from './interfaces/unit';
 import { CheckState } from './interfaces/model';
 import { FileService } from './services/file.service';
@@ -57,8 +57,9 @@ export class App implements OnInit {
     return (this.unit()?.viewParameters as ReportViewParameters) ?? {};
   }
 
-  get systemCheckMessages(): SystemCheckMessages {
-    return this.unit()?.messages ?? {};
+  /** the texts the unit changes; each page completes them with its defaults */
+  get messages(): Unit['messages'] {
+    return this.unit()?.messages;
   }
 
   get resourceURL(): string | undefined {

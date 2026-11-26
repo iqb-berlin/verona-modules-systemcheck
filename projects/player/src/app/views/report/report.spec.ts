@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { Report } from './report';
+import { DEFAULT_REPORT_MESSAGES } from '../../interfaces/messages';
 
 describe('Report', () => {
   let component: Report;
@@ -50,12 +51,21 @@ describe('Report', () => {
   });
 
   it('shows a failed download when no connection was possible', () => {
-    fixture.componentRef.setInput('viewParameters', { messages: { download_no_connection: 'no connection' } });
+    fixture.componentRef.setInput('messages', { download_no_connection: 'no connection' });
     fixture.componentRef.setInput('sharedParameters', [
       { key: 'download_kbit_actual', value: '0' },
       { key: 'download_rating', value: 'no_connection' }
     ]);
     const download = component.networkRows().find(row => row.id === 'download');
     expect(download).toMatchObject({ status: 'failed', message: 'no connection' });
+  });
+
+  it('uses the default texts for everything the unit does not set', () => {
+    fixture.componentRef.setInput('messages', { title: 'Mein Bericht' });
+    expect(component.texts().title).toBe('Mein Bericht');
+    expect(component.texts().print_button).toBe(DEFAULT_REPORT_MESSAGES.print_button);
+    expect(component.systemRows().find(row => row.id === 'os')).toMatchObject({
+      label: DEFAULT_REPORT_MESSAGES.os_label, detected: DEFAULT_REPORT_MESSAGES.missing_value
+    });
   });
 });

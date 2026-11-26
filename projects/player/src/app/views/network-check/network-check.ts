@@ -3,7 +3,8 @@ import {
 } from '@angular/core';
 
 import { CheckRow, CheckRowStatus } from '../../components/check-row/check-row';
-import { NetworkMessages, NetworkViewParameters, SpeedCheckParameters } from '../../interfaces/unit';
+import { NetworkViewParameters, SpeedCheckParameters } from '../../interfaces/unit';
+import { DEFAULT_NETWORK_MESSAGES, NetworkMessages, withDefaults } from '../../interfaces/messages';
 import { CheckState, toResponse, toSharedParameters } from '../../interfaces/model';
 import { SpeedTestResult, SpeedTestService } from '../../services/speed-test.service';
 
@@ -73,24 +74,13 @@ export function toMbit(bytesPerSecond: number): string {
 }
 
 /** fills the {min_speed} placeholder of a message, e.g. with "0.80 Mbit/s" */
-export function withMinSpeed(message: string | undefined, minSpeedMbit: string): string | undefined {
-  return message?.replaceAll('{min_speed}', `${minSpeedMbit} Mbit/s`);
+export function withMinSpeed(message: string, minSpeedMbit: string): string {
+  return message.replaceAll('{min_speed}', `${minSpeedMbit} Mbit/s`);
 }
 
-const DEFAULT_DOWNLOADING_FILE = 'Datei {current} von {total} wird heruntergeladen …';
-
-const DEFAULT_DOWNLOAD_ROUND = 'Durchgang {current} von {total}';
-
-/** e.g. "Durchgang 2 von 4", from messages.download_round; total is the maximum number of rounds */
-export function downloadRoundMessage(messages: NetworkMessages | undefined, current: number, total: number): string {
-  return (messages?.download_round ?? DEFAULT_DOWNLOAD_ROUND)
-    .replaceAll('{current}', String(current))
-    .replaceAll('{total}', String(total));
-}
-
-/** e.g. "Datei 1 von 6 wird heruntergeladen …", from messages.downloading_file */
-export function downloadingFileMessage(messages: NetworkMessages | undefined, current: number, total: number): string {
-  return (messages?.downloading_file ?? DEFAULT_DOWNLOADING_FILE)
+/** fills the {current} and {total} placeholders, e.g. of download_round ("Durchgang 2 von 4") */
+export function withProgress(message: string, current: number, total: number): string {
+  return message
     .replaceAll('{current}', String(current))
     .replaceAll('{total}', String(total));
 }
@@ -109,6 +99,7 @@ export class NetworkCheck implements OnInit {
   private readonly speedTest = inject(SpeedTestService);
 
   viewParameters = input.required<NetworkViewParameters>();
+  messages = input<Partial<NetworkMessages>>();
   directDownloadUrl = input<string>();
 
   readonly stateChanged = output<CheckState>();
@@ -121,7 +112,8 @@ export class NetworkCheck implements OnInit {
   readonly downloadResult = signal<DirectionResult | undefined>(undefined);
   readonly expandedRows = signal<ReadonlySet<string>>(new Set());
 
-  readonly messages = computed(() => this.viewParameters().messages);
+  /** the unit's texts, completed by the defaults */
+  readonly texts = computed<NetworkMessages>(() => withDefaults(DEFAULT_NETWORK_MESSAGES, this.messages()));
 
   readonly rows = computed<DirectionResult[]>(
     () => [this.downloadResult()].filter((r): r is DirectionResult => !!r)
@@ -140,22 +132,22 @@ export class NetworkCheck implements OnInit {
   readonly overallMessage = computed<string | undefined>(() => {
     const rating = this.overallRating();
     if (!rating) return undefined;
-    const messages = this.messages();
-    if (this.connectionFailed()) return messages?.error;
+    const texts = this.texts();
+    if (this.connectionFailed()) return texts.no_connection;
     if (rating === 'insufficient') {
       const minSpeed = this.viewParameters().download?.minSpeed;
-      return minSpeed === undefined ? messages?.insufficient : withMinSpeed(messages?.insufficient, toMbit(minSpeed));
+      return minSpeed === undefined ? texts.failed : withMinSpeed(texts.failed, toMbit(minSpeed));
     }
-    if (rating === 'ok') return messages?.slow;
-    return messages?.success;
+    if (rating === 'ok') return texts.warning;
+    return texts.ok;
   });
 
   readonly bannerLead = computed<string | undefined>(() => {
-    const messages = this.messages();
+    const texts = this.texts();
     switch (this.overallRating()) {
-      case 'insufficient': return messages?.error_lead;
-      case 'ok': return messages?.slow_lead;
-      case 'good': return messages?.success_lead;
+      case 'insufficient': return texts.failed_lead;
+      case 'ok': return texts.warning_lead;
+      case 'good': return texts.ok_lead;
       default: return undefined;
     }
   });
@@ -187,18 +179,18 @@ export class NetworkCheck implements OnInit {
     this.running.set(true);
     this.downloadResult.set(undefined);
 
-    const messages = this.messages();
+    const texts = this.texts();
 
     const download = this.viewParameters().download;
     if (download) {
-      this.statusMessage.set(messages?.measuring_download ?? '');
+      this.statusMessage.set(texts.measuring_download);
       // fileList entries are resource IDs (filenames) resolved against the host-provided
       // directDownloadUrl, per the Verona spec's directDownloadUrl + "/" + resourceId convention.
       const externalBaseUrl = new URL(this.apiBaseUrl(), parent.location.origin).toString().replace(/\/+$/, '')
       const resolvedFiles = (download.fileList ?? [])
         .map(fileName => `${externalBaseUrl}/${fileName}`);
       console.log('files', resolvedFiles);
-      const result = await this.runDirection('download', messages?.download_row_label ?? '', download, size => this.speedTest.benchmarkDownloadSize(this.apiBaseUrl(), size), download.urlList ?? [], resolvedFiles);
+      const result = await this.runDirection('download', texts.download_label, download, size => this.speedTest.benchmarkDownloadSize(this.apiBaseUrl(), size), download.urlList ?? [], resolvedFiles);
       this.downloadResult.set(result);
       console.log('result', result);
       const kbitActual = toKbit(result.averageBytesPerSecond);
@@ -214,7 +206,7 @@ export class NetworkCheck implements OnInit {
       });
     }
 
-    this.statusMessage.set(messages?.done ?? '');
+    this.statusMessage.set(texts.done);
     this.roundMessage.set('');
     this.running.set(false);
   }
@@ -241,10 +233,10 @@ export class NetworkCheck implements OnInit {
     let round = 0;
     const runSequence = async (): Promise<SpeedTestResult[]> => {
       round += 1;
-      this.roundMessage.set(downloadRoundMessage(this.messages(), round, maxRounds));
+      this.roundMessage.set(withProgress(this.texts().download_round, round, maxRounds));
       const results: SpeedTestResult[] = [];
       const total = (params.items?.length ?? 0) + remainingUrls.length;
-      const showProgress = (): void => this.statusMessage.set(downloadingFileMessage(this.messages(), results.length + 1, total));
+      const showProgress = (): void => this.statusMessage.set(withProgress(this.texts().downloading_file, results.length + 1, total));
       // eslint-disable-next-line no-restricted-syntax
       for (const size of params.items ?? []) {
         showProgress();
@@ -282,12 +274,10 @@ export class NetworkCheck implements OnInit {
   }
 
   private rowMessage(rating: SpeedRating, connectionFailed: boolean, params: SpeedCheckParameters): string | undefined {
-    const messages = this.messages();
-    if (connectionFailed) return messages?.download_no_connection ?? messages?.error ?? params.message;
-    if (rating === 'insufficient') {
-      return withMinSpeed(messages?.download_insufficient, toMbit(params.minSpeed)) ?? params.message;
-    }
-    if (rating === 'ok') return messages?.download_slow ?? params.message;
+    const texts = this.texts();
+    if (connectionFailed) return texts.download_no_connection;
+    if (rating === 'insufficient') return withMinSpeed(texts.download_insufficient, toMbit(params.minSpeed));
+    if (rating === 'ok') return texts.download_slow;
     return undefined;
   }
 }

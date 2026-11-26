@@ -1,5 +1,5 @@
 <div class="network-check">
-  <h1 class="network-check__title">{{ messages()?.title }}</h1>
+  <h1 class="network-check__title">{{ texts().title }}</h1>
 
   <div class="network-check__status-block" aria-live="polite">
     <p class="network-check__status">{{ statusMessage() }}</p>
@@ -14,7 +14,7 @@
         <div class="network-check__metric-value">
           {{ downloadResult() ? formatMbit(downloadResult()!.averageBytesPerSecond) + ' Mbit/s' : '…' }}
         </div>
-        <div class="network-check__metric-label">{{ messages()?.download_label }}</div>
+        <div class="network-check__metric-label">{{ texts().download_summary_label }}</div>
       </div>
     </div>
 
@@ -31,13 +31,13 @@
         [status]="row.status"
         [message]="row.message"
         [expanded]="expandedRows().has(row.id)"
-        [instructionsButtonLabel]="messages()?.instructions_button ?? ''"
+        [instructionsButtonLabel]="texts().instructions_button"
         (toggleInstructions)="toggleInstructions(row.id)"
       />
     }
     @if (downloadResult() && viewParameters().download; as download) {
       <syscheck-check-row
-        [label]="messages()?.download_desired_label ?? ''"
+        [label]="texts().download_desired_label"
         [detected]="formatMbit(download.minSpeed) + ' Mbit/s'"
       />
     }
@@ -51,6 +51,6 @@
   }
 
   <button type="button" class="network-check__next-btn" [disabled]="running()" (click)="goToNextStep()">
-    › {{ messages()?.next_step_button }}
+    › {{ texts().next_step_button }}
   </button>
 </div>
