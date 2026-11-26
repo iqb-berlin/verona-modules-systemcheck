@@ -22,10 +22,6 @@ testing is [`units/report_start_command.json`](../../units/report_start_command.
       "touch":      { "enabled": true },
       "webgl":      { "enabled": true }
     }
-  },
-  "messages": {
-    "note_text": "Die Ergebnisse des Systemchecks werden automatisch übermittelt. Bei Fragen wenden Sie sich bitte an:",
-    "contact_email": "support@example.org"
   }
 }
 ```
@@ -63,6 +59,5 @@ The banner shows `ok_lead`/`ok` if no row is `failed`, otherwise `failed_lead`/`
 | `missing_value`         | nicht ermittelt                                                  |
 | `note_lead`             | Hinweis:                                                         |
 | `note_text`             | Die Ergebnisse des Systemchecks werden automatisch übermittelt.  |
-| `contact_email`         | *(empty)* – if set, shown as mailto link after `note_text`       |
 | `finish_button`         | Systemcheck abschließen                                          |
 | `print_button`          | Drucken                                                          |

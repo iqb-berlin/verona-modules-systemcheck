@@ -49,7 +49,7 @@ wants to change; everything else keeps its default. A unit without `messages` is
 ```json
 "messages": {
   "title": "Systemprüfung",
-  "contact_email": "support@example.org"
+  "ok": "Alles in Ordnung."
 }
 ```
 

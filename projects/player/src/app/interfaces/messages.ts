@@ -81,8 +81,6 @@ export interface ReportMessages extends CommonMessages, SystemRowMessages, Downl
   missing_value: string;
   note_lead: string;
   note_text: string;
-  /** shown as mailto link after note_text; empty = no link */
-  contact_email: string;
   finish_button: string;
   print_button: string;
 }
@@ -169,7 +167,6 @@ export const DEFAULT_REPORT_MESSAGES: ReportMessages = {
   missing_value: 'nicht ermittelt',
   note_lead: 'Hinweis:',
   note_text: 'Die Ergebnisse des Systemchecks werden automatisch übermittelt.',
-  contact_email: '',
   finish_button: 'Systemcheck abschließen',
   print_button: 'Drucken'
 };

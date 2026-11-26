@@ -63,9 +63,5 @@
         "enabled": true
       }
     }
-  },
-  "messages": {
-    "note_text": "Die Ergebnisse des Systemchecks werden automatisch übermittelt. Bei Fragen oder Problemen wenden Sie sich bitte an den Anbieter:",
-    "contact_email": "platzhalter@iqb.hu-berlin.de"
   }
 }
