@@ -5,6 +5,16 @@ import * as BowserNamespace from 'bowser';
 // the actual exports land either on the namespace object itself or on `.default`.
 const Bowser = ((BowserNamespace as { default?: typeof BowserNamespace }).default) ?? BowserNamespace;
 
+/**
+ * The OS version as listed in variables_syscheck.xlsx (os_version), e.g. "10" for Windows 10.
+ * bowser reports Windows as the NT kernel version ("NT 10.0"); its versionName holds the release
+ * ("10", "8.1", "7"). Windows 11 sends "NT 10.0" too, so it is reported as "10".
+ */
+export function osVersionOf(os: { name?: string; version?: string; versionName?: string }): string {
+  if (os.name === 'Windows' && os.versionName) return os.versionName;
+  return os.version ?? '';
+}
+
 export interface Resolution {
   width: number;
   height: number;
@@ -47,7 +57,7 @@ export class SystemInfoService {
   }
 
   get osVersion(): string {
-    return this.parser.getOSVersion() ?? '';
+    return osVersionOf(this.parser.getOS());
   }
 
   get deviceType(): string {
