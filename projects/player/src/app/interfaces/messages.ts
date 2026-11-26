@@ -113,7 +113,7 @@ const SYSTEM_ROWS: SystemRowMessages = {
   os_version_not_supported: 'Die Version Ihres Betriebssystems ist zu alt. Bitte aktualisieren Sie Ihr Betriebssystem.',
   os_version_not_detected: 'Die Version Ihres Betriebssystems konnte nicht ermittelt werden. Bitte prüfen Sie selbst, ob sie die Anforderungen erfüllt.',
   resolution_not_supported: 'Ihre Bildschirmauflösung ist zu gering.',
-  touch_not_supported: 'Ihr Gerät verfügt über eine Touch-Eingabe, die für diesen Test nicht zulässig ist.',
+  touch_not_supported: 'Ihr Gerät verfügt über keine Touch-Eingabe, die für diesen Test erforderlich ist.',
   webgl_not_supported: 'Ihr Browser unterstützt WebGL nicht.'
 };
 

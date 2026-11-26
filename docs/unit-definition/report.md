@@ -19,7 +19,7 @@ testing is [`units/report_start_command.json`](../../units/report_start_command.
       "browser":    { "enabled": true, "limits": [{ "browser": "chrome", "minVersion": "143" }] },
       "os":         { "enabled": true, "limits": [{ "os": "windows", "minVersion": "10" }] },
       "resolution": { "enabled": true, "limits": [{ "width": 1200, "height": 800 }] },
-      "touch":      { "enabled": true },
+      "touch":      { "enabled": false },
       "webgl":      { "enabled": true }
     }
   }

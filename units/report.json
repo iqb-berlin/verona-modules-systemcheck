@@ -57,7 +57,7 @@
         ]
       },
       "touch": {
-        "enabled": true
+        "enabled": false
       },
       "webgl": {
         "enabled": true

@@ -119,12 +119,13 @@ export function evaluateResolution(
   };
 }
 
+/** with touch.enabled, the device must support touch input */
 export function evaluateTouch(
   hasTouch: boolean, config: SystemContextViewParameters, messages: SystemRowMessages
 ): SystemInfoRow {
   return evaluateBooleanCheck(
     'touch', messages.touch_label, hasTouch, messages.touch_value_yes, messages.touch_value_no,
-    !hasTouch, config.touch?.enabled, messages.touch_not_supported
+    hasTouch, config.touch?.enabled, messages.touch_not_supported
   );
 }
 

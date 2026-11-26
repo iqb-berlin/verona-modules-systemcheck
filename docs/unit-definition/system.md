@@ -17,7 +17,7 @@ Example: [`units/system.json`](../../units/system.json)
     "browser":    { "enabled": true, "limits": [{ "browser": "chrome", "minVersion": "143" }] },
     "os":         { "enabled": true, "limits": [{ "os": "windows", "minVersion": "10" }] },
     "resolution": { "enabled": true, "limits": [{ "width": 1200, "height": 800 }] },
-    "touch":      { "enabled": true },
+    "touch":      { "enabled": false },
     "webgl":      { "enabled": true }
   }
 }
@@ -76,7 +76,8 @@ always passes. Otherwise the row is `failed` with `resolution_not_supported`.
 
 ### `touch`
 
-`{ "enabled": true }` – the device must **not** have touch input. A touch device fails with `touch_not_supported`.
+`{ "enabled": true }` – the device must support touch input. A device without touch input fails with
+`touch_not_supported`.
 
 ### `webgl`
 
@@ -113,7 +114,7 @@ fail it – and then shows `ok_lead`/`ok`, otherwise `failed_lead`/`failed`.
 | `os_version_not_supported`      | Die Version Ihres Betriebssystems ist zu alt. Bitte aktualisieren Sie Ihr Betriebssystem. |
 | `os_version_not_detected`       | Die Version Ihres Betriebssystems konnte nicht ermittelt werden. …                        |
 | `resolution_not_supported`      | Ihre Bildschirmauflösung ist zu gering.                                                   |
-| `touch_not_supported`           | Ihr Gerät verfügt über eine Touch-Eingabe, die für diesen Test nicht zulässig ist.        |
+| `touch_not_supported`           | Ihr Gerät verfügt über keine Touch-Eingabe, die für diesen Test erforderlich ist.         |
 | `webgl_not_supported`           | Ihr Browser unterstützt WebGL nicht.                                                      |
 | `ok_lead`                       | Ihr Endgerät erfüllt alle Anforderungen!                                                  |
 | `ok`                            | Sie müssen nichts weiter tun.                                                             |
