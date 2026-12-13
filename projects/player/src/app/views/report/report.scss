@@ -8,12 +8,12 @@ $red: #c62828;
   flex-direction: column;
   gap: 1.5rem;
   max-width: 44rem;
+  margin-inline: auto;
 }
 
 .report__title {
   margin: 0;
-  font-size: 1.75rem;
-  font-weight: 400;
+  font: var(--mat-sys-headline-medium);
 }
 
 .report__section-header {
@@ -26,8 +26,7 @@ $red: #c62828;
   border-bottom: 1px solid $purple;
   background: none;
   color: $purple;
-  font: inherit;
-  font-weight: 600;
+  font: var(--mat-sys-title-medium);
   text-align: left;
   cursor: pointer;
 }
@@ -90,8 +89,7 @@ $red: #c62828;
 .report__print-btn {
   border-radius: 2rem;
   padding: 0.75rem 1.5rem;
-  font: inherit;
-  font-weight: 600;
+  font: var(--mat-sys-label-large);
   cursor: pointer;
 }
 

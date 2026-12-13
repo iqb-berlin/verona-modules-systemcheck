@@ -41,7 +41,7 @@ $red: #c62828;
   padding: 0.35rem 0.9rem;
   background: $red;
   color: #fff;
-  font-weight: 600;
+  font: var(--mat-sys-label-medium);
   cursor: pointer;
 
   &--warning {
@@ -52,5 +52,5 @@ $red: #c62828;
 
 .check-row__message {
   margin: 0.5rem 0 0;
-  font-size: 0.9rem;
+  font: var(--mat-sys-body-medium);
 }

@@ -56,6 +56,14 @@ function getExtension(filename) {
   return (i < 0) ? '' : filename.substr(i + 1);
 }
 
+/** media type for a data URL, e.g. font/woff2 for fonts and image/png for images */
+function mediaType(ext) {
+  const fontTypes = { woff2: 'font/woff2', woff: 'font/woff', ttf: 'font/ttf', otf: 'font/otf' };
+  if (fontTypes[ext]) return fontTypes[ext];
+  if (ext === 'svg') return 'image/svg+xml';
+  return `image/${ext}`;
+}
+
 function getFolderPath(filePath) {
   return filePath.substring(0, filePath.lastIndexOf('/'));
 }
@@ -81,7 +89,7 @@ function replaceUrlInCss(jsString, cssPath) {
     const file = `${folder}${getFolderPath(cssPath)}/${src}`;
     if (existsSync(file)) {
       const base64Str = base64Encode(file);
-      return `url(data:image/${ext};base64,${base64Str})`; // ATTENTION with " & '
+      return `url(data:${mediaType(ext)};base64,${base64Str})`; // ATTENTION with " & '
     }
     logDebug(`file ${file} not found. Skipping replacement.`);
     return a;

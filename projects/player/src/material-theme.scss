@@ -3,7 +3,50 @@
 // components according to the Material 3 design spec.
 // Learn more about theming and how to use it for your application's
 // custom components at https://material.angular.dev/guide/theming
+@use 'sass:list';
+@use 'sass:map';
+@use 'sass:string';
 @use '@angular/material' as mat;
+@use 'fonts';
+
+$font: 'Nunito';
+
+// type scale from the design (Typografie, Arbeitspaket 1, Ziffer 1.1.1.1): size and line height in px, tracking 0
+$type-scale: (
+  display-large: (57px, 68px),
+  display-medium: (42px, 50px),
+  display-small: (36px, 43px),
+  headline-large: (34px, 44px),
+  headline-medium: (30px, 39px),
+  headline-small: (26px, 34px),
+  title-large: (22px, 31px),
+  title-medium: (18px, 25px),
+  title-small: (16px, 22px),
+  label-large: (16px, 24px),
+  label-medium: (14px, 21px),
+  label-small: (12px, 18px),
+  body-large: (16px, 24px),
+  body-medium: (14px, 21px),
+  body-small: (12px, 18px),
+);
+
+// font weights stay as in Material 3
+$type-weights: (
+  display: 400,
+  headline: 400,
+  title-large: 400,
+  title-medium: 500,
+  title-small: 500,
+  label: 500,
+  body: 400,
+);
+
+@function weight-of($role) {
+  @if map.has-key($type-weights, $role) {
+    @return map.get($type-weights, $role);
+  }
+  @return map.get($type-weights, list.nth(string.split($role, '-'), 1));
+}
 
 html {
   height: 100%;
@@ -13,10 +56,25 @@ html {
         primary: mat.$azure-palette,
         tertiary: mat.$blue-palette,
       ),
-      typography: Roboto,
+      typography: (
+        brand-family: $font,
+        plain-family: $font,
+      ),
       density: 0,
     )
   );
+
+  @each $role, $values in $type-scale {
+    $size: list.nth($values, 1);
+    $line-height: list.nth($values, 2);
+    $weight: weight-of($role);
+    --mat-sys-#{$role}-font: #{$font};
+    --mat-sys-#{$role}-size: #{$size};
+    --mat-sys-#{$role}-line-height: #{$line-height};
+    --mat-sys-#{$role}-tracking: 0;
+    --mat-sys-#{$role}-weight: #{$weight};
+    --mat-sys-#{$role}: #{$weight} #{$size} / #{$line-height} #{$font};
+  }
 }
 
 body {
