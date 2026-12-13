@@ -76,19 +76,26 @@ describe('VeronaAPIService', () => {
     );
   });
 
-  it('sendState posts each data part as a JSON string, with progress flags reflecting whether data was given', () => {
+  it('sendState posts all responses as one JSON array in the "responses" data part', () => {
     service.sendState({
       browser: [{
         id: 'browser', status: 'CODING_COMPLETE', value: 'Chrome', score: 1
+      }],
+      os: [{
+        id: 'os', status: 'CODING_COMPLETE', value: 'Windows 10', score: 0
       }]
     });
     const [withData] = postMessageSpy.mock.calls.at(-1) as [{
       unitState: { responseProgress: string; dataParts: Record<string, string> }
     }, string];
     expect(withData.unitState.responseProgress).toBe('complete');
-    expect(JSON.parse(withData.unitState.dataParts['browser'])).toEqual([
+    expect(Object.keys(withData.unitState.dataParts)).toEqual(['responses']);
+    expect(JSON.parse(withData.unitState.dataParts['responses'])).toEqual([
       {
         id: 'browser', status: 'CODING_COMPLETE', value: 'Chrome', score: 1
+      },
+      {
+        id: 'os', status: 'CODING_COMPLETE', value: 'Windows 10', score: 0
       }
     ]);
 

@@ -74,8 +74,10 @@ defaults on both.
 
 `SYSTEM` and `NETWORK` send their results to the host in two ways:
 
-- **Responses** (`dataParts`) – one coded response per checked row, with score `1` if the row passed without
-  restrictions, `0` otherwise.
+- **Responses** (`dataParts`) – one data part with the id `responses`, holding a JSON array with one coded
+  response per checked row (`id`, `status`, `value`, `score`), score `1` if the row passed without
+  restrictions, `0` otherwise. Example:
+  `{ "responses": "[{\"id\":\"browser\",\"status\":\"CODING_COMPLETE\",\"value\":\"Chrome 143\",\"score\":1}, …]" }`
 - **Shared parameters** – key/value pairs (see `variables_syscheck.xlsx`) that the host passes on to the
   following units. The `REPORT` page reads only these and does not measure anything itself.
 

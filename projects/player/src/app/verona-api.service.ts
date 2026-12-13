@@ -9,6 +9,9 @@ import {
 
 const UnitStateDataType = 'iqb-standard@2.0';
 
+/** key of the single data part that holds all responses of a unit */
+export const ResponsesDataPartId = 'responses';
+
 /**
  * Thin adapter over VeronaPostService/VeronaSubscriptionService (projects/verona) tailored
  * to what this player needs: extracting metadata from the DOM for the ready notification,
@@ -51,24 +54,22 @@ export class VeronaAPIService {
     this.veronaPost.sendVopUnitNavigationRequestedNotification(target);
   }
 
+  /**
+   * All responses go into one data part, `responses`, as a JSON array of Response objects
+   * (id, status, value, score), e.g. { responses: '[{"id":"browser",...},{"id":"os",...}]' }.
+   */
   sendState(dataParts: Record<string, Response[]>, sharedParameters?: SharedParameter[]): void {
-    const hasData = Object.keys(dataParts).length > 0;
+    const responses = Object.values(dataParts).flat();
+    const hasData = responses.length > 0;
     this.veronaPost.sendVopStateChangedNotification({
       unitState: {
         unitStateDataType: UnitStateDataType,
         presentationProgress: 'complete',
         responseProgress: hasData ? 'complete' : 'none',
-        dataParts: VeronaAPIService.stringifyAllValues(dataParts)
+        dataParts: hasData ? { [ResponsesDataPartId]: JSON.stringify(responses) } : {}
       },
       ...(sharedParameters?.length ? { playerState: { sharedParameters } } : {})
     });
-  }
-
-  private static stringifyAllValues(dataParts: Record<string, Response[]>): Record<string, string> {
-    return Object.entries(dataParts).reduce((acc: Record<string, string>, [key, value]) => {
-      acc[key] = JSON.stringify(value);
-      return acc;
-    }, {});
   }
 
   sendFocusChanged(isFocused: boolean): void {
