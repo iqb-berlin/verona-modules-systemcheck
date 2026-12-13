@@ -33,6 +33,12 @@ let folder = args[0];
 let targetFilename;
 let subfolder;
 (args.length > 1) ? targetFilename = args[1] : targetFilename = 'index_packed.html';
+// "{version}" in the target file name is replaced by the version in package.json,
+// e.g. iqb-player-systemcheck-{version}.html -> iqb-player-systemcheck-0.4.0.html
+if (targetFilename.includes('{version}')) {
+  const { version } = JSON.parse(readFileSync(`${__dirname}/../../package.json`, 'utf8'));
+  targetFilename = targetFilename.replaceAll('{version}', version);
+}
 (args.length > 2) ? subfolder = args[2] : subfolder = '';
 
 function logDebug(str) {

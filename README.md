@@ -51,15 +51,12 @@ You can run the end-to-end tests via this command.
 ```
 npm run build
 ```
-This way, the Angular application is built into the folder `dist` .
-
-```
-npm run postbuild
-```
-Packs the application into the file `dist/player/browser/index_packed.html`. This way, one can try out the player via GitHub pages. The helper menu will show up when the player is started without host.
+This way, the player is built into the folder `dist` and then packed into the single file
+`dist/player/browser/iqb-player-systemcheck-<version>.html`, with the version taken from `package.json`
+(`npm run postbuild` repeats only the packing). This way, one can try out the player via GitHub pages. The helper
+menu will show up when the player is started without host.
 
 ### Release
 
-Please copy the `dist/player/browser/index_packed.html` file locally, rename it to `iqb-player-systemcheck-<version>.html`
-and load it as artefact into the release.
+Please load the file `dist/player/browser/iqb-player-systemcheck-<version>.html` as artefact into the release.
 
