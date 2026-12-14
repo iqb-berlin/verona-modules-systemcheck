@@ -68,7 +68,7 @@ export interface ValidPage {
 }
 
 export interface LogEntry {
-  timeStamp: string;
+  timeStamp: number;
   key: string;
   content?: string;
 }
@@ -173,7 +173,7 @@ export interface VopReadyNotification {
 export interface VopStateChangedNotification {
   type: 'vopStateChangedNotification';
   sessionId: string;
-  timeStamp: string;
+  timeStamp: number;
   unitState?: UnitState;
   playerState?: PlayerState;
   log?: LogEntry[];
@@ -187,7 +187,7 @@ export interface VopUnitNavigationRequestedNotification {
 
 export interface VopWindowFocusChangedNotification {
   type: 'vopWindowFocusChangedNotification';
-  timeStamp: string;
+  timeStamp: number;
   hasFocus: boolean;
 }
 
@@ -230,7 +230,7 @@ export interface VoeReadyNotification {
 export interface VoeDefinitionChangedNotification {
   type: 'voeDefinitionChangedNotification';
   sessionId: string;
-  timeStamp: string;
+  timeStamp: number;
   unitDefinition?: string;
   unitDefinitionType?: string;
   variables?: VariableInfo[];
@@ -270,7 +270,7 @@ export interface VowStartCommand {
 export interface VowStateChangedNotification {
   type: 'vowStateChangedNotification';
   sessionId: string;
-  timeStamp: string;
+  timeStamp: number;
   sharedParameters?: SharedParameter[];
   state?: string;
 }
@@ -278,7 +278,7 @@ export interface VowStateChangedNotification {
 export interface VowReturnRequested {
   type: 'vowReturnRequested';
   sessionId: string;
-  timeStamp: string;
+  timeStamp: number;
   saveState?: boolean;
 }
 

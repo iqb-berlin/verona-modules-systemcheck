@@ -37,7 +37,7 @@ export class VeronaPostService {
     this.sendMessage({
       type: 'vopStateChangedNotification',
       sessionId: this.sessionID as string,
-      timeStamp: Date.now().toString(),
+      timeStamp: Date.now(),
       ...(values)
     });
   }
@@ -69,7 +69,7 @@ export class VeronaPostService {
   sendVopWindowFocusChangedNotification(focused: boolean): void {
     this.sendMessage({
       type: 'vopWindowFocusChangedNotification',
-      timeStamp: Date.now().toString(),
+      timeStamp: Date.now(),
       hasFocus: focused
     });
   }
