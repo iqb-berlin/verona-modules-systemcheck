@@ -33,8 +33,8 @@ describe('Report', () => {
       { key: 'browser_label', value: 'Chrome' },
       { key: 'browser_version', value: '139.0.0.0' },
       { key: 'resolution', value: '1920x1080' },
-      { key: 'download_kbit_actual', value: '25340' },
-      { key: 'download_kbit_desired', value: '800' },
+      { key: 'download_mbit_actual', value: '25.34' },
+      { key: 'download_mbit_desired', value: '0.80' },
       { key: 'download_rating', value: 'good' }
     ]);
 
@@ -53,7 +53,7 @@ describe('Report', () => {
   it('shows a failed download when no connection was possible', () => {
     fixture.componentRef.setInput('messages', { download_no_connection: 'no connection' });
     fixture.componentRef.setInput('sharedParameters', [
-      { key: 'download_kbit_actual', value: '0' },
+      { key: 'download_mbit_actual', value: '0.00' },
       { key: 'download_rating', value: 'no_connection' }
     ]);
     const download = component.networkRows().find(row => row.id === 'download');

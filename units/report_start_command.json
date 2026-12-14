@@ -37,12 +37,12 @@
         "value": "false"
       },
       {
-        "key": "download_kbit_actual",
-        "value": "2180"
+        "key": "download_mbit_actual",
+        "value": "2.18"
       },
       {
-        "key": "download_kbit_desired",
-        "value": "800"
+        "key": "download_mbit_desired",
+        "value": "0.80"
       },
       {
         "key": "download_rating",

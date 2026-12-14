@@ -85,10 +85,6 @@ export function withProgress(message: string, current: number, total: number): s
     .replaceAll('{total}', String(total));
 }
 
-function toKbit(bytesPerSecond: number): string {
-  return Math.round((bytesPerSecond * 8) / 1000).toString();
-}
-
 @Component({
   selector: 'syscheck-player-network-check',
   imports: [CheckRow],
@@ -193,14 +189,14 @@ export class NetworkCheck implements OnInit {
       const result = await this.runDirection('download', texts.download_label, download, size => this.speedTest.benchmarkDownloadSize(this.apiBaseUrl(), size), download.urlList ?? [], resolvedFiles);
       this.downloadResult.set(result);
       console.log('result', result);
-      const kbitActual = toKbit(result.averageBytesPerSecond);
+      const mbitActual = toMbit(result.averageBytesPerSecond);
       this.stateChanged.emit({
         dataParts: {
-          download: [toResponse('download', kbitActual, result.status === 'ok')]
+          download: [toResponse('download', mbitActual, result.status === 'ok')]
         },
         sharedParameters: toSharedParameters({
-          download_kbit_actual: kbitActual,
-          download_kbit_desired: toKbit(download.minSpeed),
+          download_mbit_actual: mbitActual,
+          download_mbit_desired: toMbit(download.minSpeed),
           download_rating: result.connectionFailed ? 'no_connection' : result.rating
         })
       });

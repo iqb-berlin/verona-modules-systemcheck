@@ -35,10 +35,6 @@ function parseResolution(value: string): { width: number; height: number } | und
   return match ? { width: Number(match[1]), height: Number(match[2]) } : undefined;
 }
 
-function kbitToMbit(kbit: string): string {
-  return (Number(kbit) / 1000).toFixed(2);
-}
-
 function hasIssue(rows: ReportRow[]): boolean {
   return rows.some(row => row.status === 'failed' || row.status === 'warning');
 }
@@ -106,7 +102,7 @@ export class Report {
     const texts = this.texts();
     const rows: ReportRow[] = [];
 
-    if (values.download_kbit_actual !== undefined) {
+    if (values.download_mbit_actual !== undefined) {
       const rating = values.download_rating;
       let status: CheckRowStatus | undefined;
       let message: string | undefined;
@@ -114,26 +110,26 @@ export class Report {
       if (rating === 'ok') { status = 'warning'; message = texts.download_slow; }
       if (rating === 'insufficient') {
         status = 'failed';
-        message = values.download_kbit_desired === undefined
+        message = values.download_mbit_desired === undefined
           ? texts.download_insufficient
-          : withMinSpeed(texts.download_insufficient, kbitToMbit(values.download_kbit_desired));
+          : withMinSpeed(texts.download_insufficient, values.download_mbit_desired);
       }
       if (rating === 'no_connection') { status = 'failed'; message = texts.download_no_connection; }
       rows.push({
         id: 'download',
         label: texts.download_label,
-        detected: `∅ ${kbitToMbit(values.download_kbit_actual)} Mbit/s`,
+        detected: `∅ ${values.download_mbit_actual} Mbit/s`,
         status,
         message
       });
     } else {
       rows.push(this.missing('download', texts.download_label));
     }
-    if (values.download_kbit_desired !== undefined) {
+    if (values.download_mbit_desired !== undefined) {
       rows.push({
         id: 'downloadDesired',
         label: texts.download_desired_label,
-        detected: `${kbitToMbit(values.download_kbit_desired)} Mbit/s`
+        detected: `${values.download_mbit_desired} Mbit/s`
       });
     }
     return rows;

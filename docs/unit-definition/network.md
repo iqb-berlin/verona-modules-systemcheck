@@ -104,6 +104,6 @@ All texts are optional; set only the ones to change.
 
 ## Results
 
-One response `download` with the measured speed in kbit/s and score `1` for `good`. Shared parameters:
-`download_kbit_actual`, `download_kbit_desired` (= `minSpeed` in kbit/s) and `download_rating`
+One response `download` with the measured speed in Mbit/s (two decimals, e.g. `25.34`) and score `1` for `good`. Shared parameters:
+`download_mbit_actual`, `download_mbit_desired` (= `minSpeed` in Mbit/s) and `download_rating`
 (`good`, `ok`, `insufficient` or `no_connection`).

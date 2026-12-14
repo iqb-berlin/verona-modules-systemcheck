@@ -81,10 +81,10 @@ describe('NetworkCheck overall message', () => {
     expect(component.overallRating()).toBe('insufficient');
     expect(component.overallMessage()).toBe('no connection');
     expect(emitted).toContainEqual({ key: 'download_rating', value: 'no_connection' });
-    expect(emitted).toContainEqual({ key: 'download_kbit_actual', value: '0' });
+    expect(emitted).toContainEqual({ key: 'download_mbit_actual', value: '0.00' });
     expect(component.downloadResult()?.message).toBe('no connection row');
     expect(emittedResponses['download']).toEqual([{
-      id: 'download', status: 'CODING_COMPLETE', value: '0', score: 0
+      id: 'download', status: 'CODING_COMPLETE', value: '0.00', score: 0
     }]);
   });
 
@@ -119,14 +119,14 @@ describe('NetworkCheck overall message', () => {
     expect(component.overallMessage()).toBe('too slow, required: 0.80 Mbit/s');
   });
 
-  it('sends a scored download response and the kbit values when the connection is good', async () => {
-    // 1000 bytes per ms = 1,000,000 B/s = 8000 kbit/s, above goodSpeed
+  it('sends a scored download response and the Mbit/s values when the connection is good', async () => {
+    // 1000 bytes per ms = 1,000,000 B/s = 8.00 Mbit/s, above goodSpeed
     await runWith(size => ({ size, durationMs: size / 1000, error: null }));
     expect(emitted).toContainEqual({ key: 'download_rating', value: 'good' });
-    expect(emitted).toContainEqual({ key: 'download_kbit_actual', value: '8000' });
-    expect(emitted).toContainEqual({ key: 'download_kbit_desired', value: '800' });
+    expect(emitted).toContainEqual({ key: 'download_mbit_actual', value: '8.00' });
+    expect(emitted).toContainEqual({ key: 'download_mbit_desired', value: '0.80' });
     expect(emittedResponses['download']).toEqual([{
-      id: 'download', status: 'CODING_COMPLETE', value: '8000', score: 1
+      id: 'download', status: 'CODING_COMPLETE', value: '8.00', score: 1
     }]);
   });
 
@@ -136,7 +136,7 @@ describe('NetworkCheck overall message', () => {
       { ...viewParameters, download: { ...viewParameters.download!, items: [] } }
     );
     expect(component.overallRating()).toBe('insufficient');
-    expect(emitted).toContainEqual({ key: 'download_kbit_actual', value: '0' });
+    expect(emitted).toContainEqual({ key: 'download_mbit_actual', value: '0.00' });
     expect(emitted).toContainEqual({ key: 'download_rating', value: 'insufficient' });
     expect(emittedResponses['download']?.[0].score).toBe(0);
   });

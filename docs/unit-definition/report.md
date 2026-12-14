@@ -34,7 +34,7 @@ otherwise the report can rate differently from the system page. In the report, t
 status icon.
 
 The network rows need no configuration: their rating is taken from `download_rating`, the required speed from
-`download_kbit_desired`.
+`download_mbit_desired`.
 
 If a shared parameter is missing, its row shows `missing_value` instead of a value and is not rated.
 

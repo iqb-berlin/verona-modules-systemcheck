@@ -94,8 +94,8 @@ defaults on both.
 | `window_resolution`     | `SYSTEM`  | `1280x720`    |
 | `webgl`                 | `SYSTEM`  | `true`        |
 | `touchdevice`           | `SYSTEM`  | `false`       |
-| `download_kbit_actual`  | `NETWORK` | `2180`        |
-| `download_kbit_desired` | `NETWORK` | `800`         |
+| `download_mbit_actual`  | `NETWORK` | `2.18`        |
+| `download_mbit_desired` | `NETWORK` | `0.80`        |
 | `download_rating`       | `NETWORK` | `good`        |
 
 `os_version` is `""` when the version can't be detected (e.g. Linux). Windows 11 is reported as `10`, see the
