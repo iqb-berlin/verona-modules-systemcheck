@@ -2,7 +2,7 @@
 ![GitHub package.json version](https://img.shields.io/github/package-json/v/iqb-berlin/verona-modules-stars?style=flat-square)
 
 # IQB Player Systemcheck
-version: 0.4.0
+version: 0.4.2
 
 ## Prerequisites
 
