@@ -100,9 +100,18 @@ $red: #c62828;
 }
 
 .report__print-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   border: 1px solid $purple;
   background: $purple-light;
   color: $purple;
+}
+
+.report__print-icon {
+  width: 1.25em;
+  height: 1.25em;
+  flex-shrink: 0;
 }
 
 @media print {
