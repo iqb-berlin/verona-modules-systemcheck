@@ -84,7 +84,7 @@ defaults on both.
 | Shared parameter        | Set by    | Example       |
 |-------------------------|-----------|---------------|
 | `os_label`              | `SYSTEM`  | `Windows`     |
-| `os_version`            | `SYSTEM`  | `10`          |
+| `os_version`            | `SYSTEM`  | `10/11`       |
 | `os_rating`             | `SYSTEM`  | `ok`          |
 | `browser_label`         | `SYSTEM`  | `Chrome`      |
 | `browser_version`       | `SYSTEM`  | `143.0.0.0`   |
@@ -98,7 +98,7 @@ defaults on both.
 | `download_mbit_desired` | `NETWORK` | `0.80`        |
 | `download_rating`       | `NETWORK` | `good`        |
 
-`os_version` is `""` when the version can't be detected (e.g. Linux). Windows 11 is reported as `10`, see the
+`os_version` is `""` when the version can't be detected (e.g. Linux). Windows 10 and 11 are reported as `10/11`, see the
 [Windows limitation](unit-definition/system.md#os). iPads are reported as `os_label` `iOS`, and on iOS
 `os_version` is Safari's version (e.g. `26.5`), see [iPad and iOS](unit-definition/system.md#os).
 

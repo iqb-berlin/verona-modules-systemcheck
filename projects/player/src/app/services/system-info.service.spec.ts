@@ -9,9 +9,9 @@ function osVersionFor(userAgent: string): string {
 }
 
 describe('osVersionOf', () => {
-  it('reports Windows by its release, not the NT version (variables_syscheck.xlsx: "10")', () => {
+  it('reports Windows by its release, not the NT version, with 10 and 11 as "10/11"', () => {
     expect(osVersionFor('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36'))
-      .toBe('10');
+      .toBe('10/11');
     expect(osVersionFor('Mozilla/5.0 (Windows NT 6.3; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/109.0.0.0 Safari/537.36'))
       .toBe('8.1');
   });
@@ -51,6 +51,6 @@ describe('osInfoOf', () => {
 
   it('reports Windows by its release', () => {
     expect(osInfoOf('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36', 0))
-      .toEqual({ name: 'Windows', version: '10', deviceType: 'desktop' });
+      .toEqual({ name: 'Windows', version: '10/11', deviceType: 'desktop' });
   });
 });

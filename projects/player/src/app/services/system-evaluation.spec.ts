@@ -14,6 +14,13 @@ describe('system evaluation', () => {
     expect(evaluateOs('Linux', '6.1', config, messages).status).toBe('ok');
   });
 
+  it('rates Windows "10/11" as version 10', () => {
+    const windows = (minVersion: string) => ({ os: { enabled: true, limits: [{ os: 'windows', minVersion }] } });
+    expect(evaluateOs('Windows', '10/11', windows('10'), messages)).toMatchObject({ status: 'ok', detected: 'Windows 10/11' });
+    expect(evaluateOs('Windows', '10/11', windows('8.1'), messages).status).toBe('ok');
+    expect(evaluateOs('Windows', '10/11', windows('11'), messages).status).toBe('failed');
+  });
+
   describe('touch', () => {
     const touchRequired = { touch: { enabled: true } };
 

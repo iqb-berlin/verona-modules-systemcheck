@@ -21,8 +21,9 @@ export interface SystemInfoRow {
  * which rates live values, and the report, which rates the values received as shared parameters.
  */
 
+/** "10/11" (Windows 10 or 11, which can't be told apart) is compared as its lowest version, "10" */
 function versionAtLeast(actual: string, required: string): boolean {
-  const actualParts = actual.split('.').map(part => Number(part) || 0);
+  const actualParts = actual.split('/')[0].split('.').map(part => Number(part) || 0);
   const requiredParts = required.split('.').map(part => Number(part) || 0);
   const length = Math.max(actualParts.length, requiredParts.length);
   for (let i = 0; i < length; i += 1) {

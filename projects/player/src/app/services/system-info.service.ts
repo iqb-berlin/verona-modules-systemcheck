@@ -6,12 +6,13 @@ import * as BowserNamespace from 'bowser';
 const Bowser = ((BowserNamespace as { default?: typeof BowserNamespace }).default) ?? BowserNamespace;
 
 /**
- * The OS version as listed in variables_syscheck.xlsx (os_version), e.g. "10" for Windows 10.
+ * The OS version as listed in variables_syscheck.xlsx (os_version), e.g. "8.1" for Windows 8.1.
  * bowser reports Windows as the NT kernel version ("NT 10.0"); its versionName holds the release
- * ("10", "8.1", "7"). Windows 11 sends "NT 10.0" too, so it is reported as "10".
+ * ("10", "8.1", "7"). Windows 11 sends "NT 10.0" too and can't be told apart from Windows 10, so
+ * both are reported as "10/11".
  */
 export function osVersionOf(os: { name?: string; version?: string; versionName?: string }): string {
-  if (os.name === 'Windows' && os.versionName) return os.versionName;
+  if (os.name === 'Windows' && os.versionName) return os.versionName === '10' ? '10/11' : os.versionName;
   return os.version ?? '';
 }
 
