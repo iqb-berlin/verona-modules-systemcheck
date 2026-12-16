@@ -99,7 +99,8 @@ defaults on both.
 | `download_rating`       | `NETWORK` | `good`        |
 
 `os_version` is `""` when the version can't be detected (e.g. Linux). Windows 11 is reported as `10`, see the
-[Windows limitation](unit-definition/system.md#os).
+[Windows limitation](unit-definition/system.md#os). iPads are reported as `os_label` `iOS`, and on iOS
+`os_version` is Safari's version (e.g. `26.5`), see [iPad and iOS](unit-definition/system.md#os).
 
 Ratings of the system rows are `ok`, `warning`, `failed` or `unchecked` (check disabled). The download rating is
 `good`, `ok`, `insufficient` or `no_connection`.

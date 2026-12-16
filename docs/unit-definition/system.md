@@ -50,6 +50,13 @@ Same as `browser`, but with the field `os` instead of `browser`, e.g. `windows`,
 The version is compared as detected: e.g. `10.15.7` for macOS, `17.4` for iOS, `14` for Android. Windows is
 detected by its release (`10`, `8.1`, `7`), not by its internal NT version.
 
+> **iPad and iOS.** iPads are detected as `ios` with device type `tablet`, even though Safari on the iPad
+> sends the user agent of a Mac (`Macintosh; Intel Mac OS X 10_15_7`): a "Mac" with a touch screen is taken
+> to be an iPad. Since iOS 26, Safari no longer reports the real OS version in its user agent, so on iOS the
+> version is taken from Safari's version instead (Safari `26.5` ships with iOS `26.5`; a patch release like
+> iOS `26.5.1` is detected as `26.5`). Browsers other than Safari on iOS (Chrome, Firefox) don't send
+> Safari's version: for them the version in the user agent is used, which is `18.x` on iOS 26 and later.
+
 > **Limitation – Windows 11 cannot be detected.** Browsers report Windows 11 exactly like Windows 10, so it is
 > detected as version `10`. A `minVersion` of `"11"` would therefore fail on every Windows 11 device; use `"10"`
 > at most. The same applies to the shared parameter `os_version`, which is `"10"` on Windows 11.
